@@ -1,0 +1,20 @@
+{
+  "name": "damanclub-wingo-scraper",
+  "version": "1.0.0",
+  "description": "Node.js scraper and local JSON API for WinGo 30s, 1min, 3min, and 5min results from damanclub.bar",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "discover": "node --env-file-if-exists=.env src/discover.js",
+    "scrape": "node --env-file-if-exists=.env src/scraper.js",
+    "watch": "node --env-file-if-exists=.env src/scraper.js --watch",
+    "api": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  }
+}
