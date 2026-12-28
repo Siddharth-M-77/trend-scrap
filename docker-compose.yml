@@ -1,0 +1,40 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TRUST_PROXY: 1
+      STORAGE_MODE: mongo
+      MONGO_URI: mongodb://mongo:27017/wingo_saas
+      REDIS_URL: redis://redis:6379
+      DATA_SOURCE: ${DATA_SOURCE:-rng}
+      RNG_SERVER_SEED: ${RNG_SERVER_SEED:-}
+      RNG_CLIENT_SEED: ${RNG_CLIENT_SEED:-wingo-public-seed-v1}
+      DRAW_API_BASES: ${DRAW_API_BASES:-https://draw.ar-lottery01.com/WinGo}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
+      ENABLE_PUBLIC_DASHBOARD_API: ${ENABLE_PUBLIC_DASHBOARD_API:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+
+volumes:
+  mongo_data:
+  redis_data:

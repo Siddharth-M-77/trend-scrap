@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WinGo Live Feed — Data API SaaS</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card2: #18233c;
+      --border: #293654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --green: #22c55e;
+      --violet: #a855f7;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .dot-live {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav a:hover { border-color: var(--blue); }
+    .nav a.primary { background: var(--blue); border-color: var(--blue); }
+    .meta { font-size: 12px; color: var(--muted); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel.stale { border-color: var(--red); }
+    .panel-head {
+      padding: 14px;
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title { font-size: 16px; font-weight: 700; }
+    .timer {
+      font-family: ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--amber);
+    }
+    .stale-bar {
+      background: #450a0a;
+      color: #fecaca;
+      font-size: 11px;
+      padding: 6px 14px;
+      border-bottom: 1px solid #991b1b;
+    }
+    .running-bar {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(11, 17, 32, 0.55);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .latest-box {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .num {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .num-sm { width: 28px; height: 28px; font-size: 14px; }
+    .c-red { background: var(--red); }
+    .c-green { background: var(--green); }
+    .c-red-violet { background: linear-gradient(135deg, var(--red) 50%, var(--violet) 50%); }
+    .c-green-violet { background: linear-gradient(135deg, var(--green) 50%, var(--violet) 50%); }
+    .c-unknown { background: #475569; }
+    .issue { font-family: ui-monospace, monospace; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      margin-right: 4px;
+      text-transform: capitalize;
+    }
+    .badge-big { color: #fbbf24; border-color: #78350f; }
+    .badge-small { color: #60a5fa; border-color: #1e3a8a; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(41, 54, 84, 0.65);
+      font-size: 12px;
+    }
+    tr:last-child td { border-bottom: none; }
+    th { color: var(--muted); font-weight: 600; background: rgba(11, 17, 32, 0.45); }
+    .err {
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span class="dot-live"></span> WinGo Live Data Platform</h1>
+      <div class="meta" id="subtitle">Connecting...</div>
+    </div>
+    <div class="nav">
+      <span class="meta" id="status">Loading...</span>
+      <a href="/docs">API Docs</a>
+      <a href="/admin" class="primary">Admin Panel</a>
+    </div>
+  </header>
+
+  <div class="err" id="errBox"></div>
+  <div class="cards" id="cards"></div>
+
+  <script>
+    const INTERVALS = ['30s', '1min', '3min', '5min'];
+    let lastData = null;
+    let timeOffsetMs = 0;
+
+    function colorClass(color) {
+      if (!color) return 'c-unknown';
+      const c = color.toLowerCase();
+      if (c.includes('red') && c.includes('violet')) return 'c-red-violet';
+      if (c.includes('green') && c.includes('violet')) return 'c-green-violet';
+      if (c.includes('red')) return 'c-red';
+      if (c.includes('green')) return 'c-green';
+      return 'c-unknown';
+    }
+
+    function esc(val) {
+      return String(val ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function formatCountdown(endTime) {
+      if (!endTime) return '--:--';
+      const now = Date.now() + timeOffsetMs;
+      const diffSec = Math.max(0, Math.floor((endTime - now) / 1000));
+      return String(Math.floor(diffSec / 60)).padStart(2, '0') + ':' + String(diffSec % 60).padStart(2, '0');
+    }
+
+    function render() {
+      if (!lastData) return;
+      document.getElementById('subtitle').textContent =
+        'DATA_SOURCE=' + (lastData.dataSource || 'rng').toUpperCase() +
+        ' · STORAGE_MODE=' + (lastData.storageMode || 'file').toUpperCase() +
+        ' · Auto-refresh 2s';
+
+      document.getElementById('cards').innerHTML = INTERVALS.map(key => {
+        const d = lastData.intervals?.[key] || {};
+        const latest = d.latest;
+        const current = d.current;
+        const rows = d.results || [];
+        const staleHtml = d.stale
+          ? '<div class="stale-bar">STALE / ERROR: ' + esc(d.lastError || 'Feed lagging behind schedule') + '</div>'
+          : '';
+        const headHtml =
+          '<div class="panel-head">' +
+            '<div>' +
+              '<div class="title">' + esc(d.label || ('WinGo ' + key)) + '</div>' +
+              '<div class="meta">' + esc(d.gameCode || '') + ' · ' + (d.count || 0) + ' saved</div>' +
+            '</div>' +
+            '<div class="timer" data-end="' + (current?.endTime || '') + '">' + formatCountdown(current?.endTime) + '</div>' +
+          '</div>';
+        const runningHtml = current
+          ? '<div class="running-bar"><span>Running: <strong>' + esc(current.issueNumber) + '</strong></span><span>Next draw</span></div>'
+          : '';
+        const latestHtml = latest
+          ? '<div class="latest-box">' +
+              '<span class="num ' + colorClass(latest.color) + '">' + esc(latest.number) + '</span>' +
+              '<div>' +
+                '<div class="meta">Latest Result</div>' +
+                '<div class="issue" style="font-size:15px;font-weight:700;margin:2px 0">' + esc(latest.issue) + '</div>' +
+                '<div>' +
+                  '<span class="badge ' + (latest.size === 'big' ? 'badge-big' : 'badge-small') + '">' + esc(latest.size) + '</span>' +
+                  '<span class="badge">' + esc(latest.color) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="latest-box"><span class="meta">Waiting for data...</span></div>';
+        const tableHtml = rows.length
+          ? '<table><thead><tr><th>Period</th><th>No.</th><th>Size</th><th>Color</th></tr></thead><tbody>' +
+              rows.map(r =>
+                '<tr>' +
+                  '<td class="issue">' + esc(r.issue) + '</td>' +
+                  '<td><span class="num num-sm ' + colorClass(r.color) + '">' + esc(r.number) + '</span></td>' +
+                  '<td><span class="badge ' + (r.size === 'big' ? 'badge-big' : 'badge-small') + '">' + esc(r.size) + '</span></td>' +
+                  '<td class="meta">' + esc(r.color) + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody></table>'
+          : '';
+        return '<section class="panel ' + (d.stale ? 'stale' : '') + '">' + headHtml + staleHtml + runningHtml + latestHtml + tableHtml + '</section>';
+      }).join('');
+    }
+
+    async function refresh() {
+      const status = document.getElementById('status');
+      const errBox = document.getElementById('errBox');
+      try {
+        const res = await fetch('/api/wingo/all?limit=10', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.serverTime) timeOffsetMs = data.serverTime - Date.now();
+        lastData = data;
+        errBox.style.display = 'none';
+        status.textContent = 'Updated ' + new Date().toLocaleTimeString();
+        render();
+      } catch (err) {
+        errBox.style.display = 'block';
+        errBox.textContent = 'Refresh error: ' + err.message;
+        status.textContent = 'Retrying...';
+      }
+    }
+
+    setInterval(() => {
+      document.querySelectorAll('.timer[data-end]').forEach(el => {
+        const end = Number(el.dataset.end);
+        if (end) el.textContent = formatCountdown(end);
+      });
+    }, 1000);
+
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>

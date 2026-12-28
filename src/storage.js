@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { DATA_DIR, MAX_HISTORY_ROWS, WRITE_CSV } from './config.js';
 import { dedupeAndSort } from './normalizer.js';
 
@@ -9,7 +10,7 @@ async function ensureDir(dir) {
 
 async function atomicWrite(filePath, content) {
   await ensureDir(path.dirname(filePath));
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomUUID()}.tmp`;
   await fs.writeFile(tmpPath, content, 'utf8');
   await fs.rename(tmpPath, filePath);
 }

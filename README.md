@@ -1,98 +1,76 @@
-# DamanClub WinGo Scraper (Node.js)
+# WinGo Data API SaaS Platform (Node.js + Express + MongoDB/Redis)
 
-`https://damanclub.bar/#/` ke **WinGo 30s, 1Min, 3Min, aur 5Min** results scrape karne ke liye Node.js + Playwright scraper aur zero-dependency local JSON API server.
+Multi-tenant **Draw Data Feed + API Key Management SaaS** — built with:
+- Pluggable **`DATA_SOURCE=rng`** (provably-fair SHA-256 RNG) or **`DATA_SOURCE=feed`** (multi-mirror JSON feed failover)
+- Pluggable **`STORAGE_MODE=file`** (zero-setup local JSON + in-memory cache/rate-limit) or **`STORAGE_MODE=mongo`** (MongoDB + Redis)
+- **API Key Hashing** (SHA-256; raw key shown only once on creation/rotation)
+- **IP + Domain Whitelisting** (`ip_only`, `domain_only`, `both`, `either`, IPv4 CIDR, wildcard `*.example.com`)
+- **Plan Expiry**, **Allowed Games**, **Per-Minute Rate Limiting**, **Usage Logs**
+- **3 Web Pages**: Live Feed (`/`), Admin Panel (`/admin`), Buyer Docs (`/docs`)
 
-## Features
-
-- Sabhi 4 WinGo intervals: **`30s`**, **`1min`**, **`3min`**, **`5min`**
-- Persistent Chromium profile (`./.browser-profile`) — sirf ek baar manually login karo (CAPTCHA/OTP safe, password code mein hardcode nahi hota)
-- **Discovery mode** (`npm run discover`) — WinGo tabs ke real JSON API endpoints aur sample payload shape `data/discovered-endpoints.json` mein save karta hai (tokens/secrets redacted)
-- **API interception + DOM fallback** — `Game History` JSON responses ko parse karta hai; agar match na ho to visible DOM rows padhta hai
-- Deduplicated atomic writes per interval:
-  - `data/wingo-30s.json` / `.csv`
-  - `data/wingo-1min.json` / `.csv`
-  - `data/wingo-3min.json` / `.csv`
-  - `data/wingo-5min.json` / `.csv`
-  - `data/latest.json`
-- Watch mode (`npm run watch`) — lagatar naye results collect karta rehta hai
-- Local JSON API server (`npm run api`)
-
-## Setup
+## Quick Start (Local — Zero DB Needed)
 
 ```bash
 npm install
-npx playwright install chromium
+npm start
+```
+
+Open:
+- Live Dashboard: `http://localhost:3000/`
+- Admin Panel: `http://localhost:3000/admin` (login with `ADMIN_API_KEY` from `.env`, or the temp dev key printed on startup)
+- API Docs: `http://localhost:3000/docs`
+
+## IP Whitelist vs Domain Whitelist (`verifyMode`)
+
+| Mode | Checked Field | Best For |
+|---|---|---|
+| `ip_only` | Real client IP (`req.ip`, IPv4 CIDR supported) | Backend-to-backend VPS calls (strongest security) |
+| `domain_only` | `Origin` / `Referer` hostname (`*.example.com` supported) | Browser apps (React/Next.js) |
+| `both` | BOTH IP **and** Domain must match | Strictest lock (key-leak + website lock) |
+| `either` | IP **or** Domain matches | Mixed client setups |
+
+> **Behind Nginx / Cloudflare?** Set `TRUST_PROXY=1` in `.env` so Express reads the real client IP instead of the proxy's IP.
+
+## Production VPS Deployment (Docker + MongoDB + Redis)
+
+```bash
 cp .env.example .env
+# Edit .env: set strong ADMIN_API_KEY, RNG_SERVER_SEED, STORAGE_MODE=mongo, DATA_SOURCE=rng|feed
+docker compose up -d --build
 ```
 
-*(Ya agar already Google Chrome installed hai aur Chromium download nahi karna chahte, to `.env` mein `BROWSER_CHANNEL=chrome` set kar do.)*
-
-*(Optional: `.env` mein `SITE_PHONE` aur `SITE_PASSWORD` bhar sakte ho to login fields auto-fill ho jayengi, lekin `.env` ko kabhi commit mat karna.)*
-
-## Usage
-
-### 1. First-time Login & Endpoint Discovery
+## Customer API (`/api/v1/*`)
 
 ```bash
-npm run discover
+# Latest result + live countdown
+curl -H "x-api-key: wga_live_..." "http://localhost:3000/api/v1/latest?game=WinGo_1M"
+
+# Last 20 rounds
+curl -H "x-api-key: wga_live_..." "http://localhost:3000/api/v1/history?game=WinGo_30S&limit=20"
+
+# Client quota, expiry, detected IP/domain, worker health
+curl -H "x-api-key: wga_live_..." "http://localhost:3000/api/v1/status"
 ```
 
-1. Jo Chromium window khule, usme `damanclub.bar` par login karo (CAPTCHA/verification manually complete karo).
-2. WinGo game page open karo.
-3. Ek-ek karke **WinGo 30s**, **1Min**, **3Min**, aur **5Min** tabs par click karo aur Game History load hone do.
-4. Terminal mein **ENTER** dabao.
-5. `data/discovered-endpoints.json` save ho jayega aur login session `./.browser-profile` mein persist ho jayega.
+## Admin API (`/api/admin/*`)
 
-### 2. Scrape Results (One-shot)
+Header: `x-admin-key: <ADMIN_API_KEY>`
+- `GET /api/admin/overview`
+- `GET /api/admin/worker-status`
+- `GET /api/admin/clients`
+- `POST /api/admin/clients` (returns raw `apiKey` once)
+- `PATCH /api/admin/clients/:id`
+- `POST /api/admin/clients/:id/rotate-key` (returns new raw `apiKey` once, invalidates old)
+- `POST /api/admin/clients/:id/extend` (`{ "days": 30 }`)
+- `DELETE /api/admin/clients/:id`
+- `GET /api/admin/logs?limit=100&statusCode=403`
+
+## Tests
 
 ```bash
-npm run scrape
+npm test
 ```
 
-Sirf ek interval scrape karna ho to:
+## Compliance Note
 
-```bash
-node --env-file-if-exists=.env src/scraper.js --interval=1min
-```
-
-### 3. Live Watch Mode
-
-```bash
-npm run watch
-```
-
-Headless mode mein chalane ke liye `.env` mein `HEADLESS=true` set karo (session pehle `npm run discover` se save hona chahiye).
-
-### 4. Local JSON API Server
-
-```bash
-npm run api
-```
-
-Endpoints:
-- `GET http://localhost:3000/health`
-- `GET http://localhost:3000/api/wingo/latest`
-- `GET http://localhost:3000/api/wingo/30s?limit=20`
-- `GET http://localhost:3000/api/wingo/1min?limit=20`
-- `GET http://localhost:3000/api/wingo/3min?limit=20`
-- `GET http://localhost:3000/api/wingo/5min?limit=20`
-
-## Output Format
-
-```json
-{
-  "issue": "20261228100010103",
-  "number": 7,
-  "size": "big",
-  "color": "green",
-  "premium": "417",
-  "interval": "1min",
-  "source": "api:...",
-  "scrapedAt": "2026-12-28T08:30:00.000Z"
-}
-```
-
-## Notes
-
-- Agar `npm run discover` ke baad koi tab button match na ho ya custom API field names hon, to `data/discovered-endpoints.json` (credentials hata kar) share kar dena — exact selectors aur endpoint pattern lock kar denge.
-- Is repo mein koi hardcoded credentials nahi hain. `.env` aur `.browser-profile/` `.gitignore` mein hain.
+For a commercial SaaS product, use **your own provably-fair RNG (`DATA_SOURCE=rng`)** or a **licensed/authorized feed**. Reselling third-party site data without permission carries ToS, uptime, and legal risks.
