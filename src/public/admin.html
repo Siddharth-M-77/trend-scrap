@@ -3,296 +3,643 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Admin Panel — WinGo Data API SaaS</title>
+  <title>Admin Console — WinGo Data Cloud</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card2: #18233c;
-      --border: #293654;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --red: #ef4444;
-      --green: #22c55e;
-      --blue: #3b82f6;
+      --bg: #060913;
+      --surface: rgba(15, 23, 42, 0.8);
+      --surface-2: rgba(23, 33, 56, 0.88);
+      --surface-inset: rgba(6, 9, 19, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --rose: #f43f5e;
       --amber: #f59e0b;
-      --purple: #a855f7;
+      --sky: #38bdf8;
+      --violet: #a855f7;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 20px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 15% -6%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(750px 380px at 88% -8%, rgba(168, 85, 247, 0.12), transparent 58%),
+        var(--bg);
       color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
+
+    /* Login */
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .login-brand {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #10b981);
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 22px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 20px; }
-    h2 { margin: 0 0 10px; font-size: 16px; }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    a.btn, button {
-      background: var(--card2);
-      color: var(--text);
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #10b981);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32);
+    }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
       border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: rgba(99, 102, 241, 0.22); color: #e0e7ff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 22px; }
+
+    /* Buttons */
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
       text-decoration: none;
-    }
-    button:hover, a.btn:hover { border-color: var(--blue); }
-    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    button.danger { background: #7f1d1d; border-color: #b91c1c; color: #fee2e2; }
-    button.sm { padding: 4px 8px; font-size: 11px; }
-    .login-box {
-      max-width: 420px;
-      margin: 80px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0b1120;
-      color: var(--text);
-      font-size: 13px;
+      transition: all 0.16s ease;
       font-family: inherit;
     }
-    textarea { min-height: 60px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }
+    button:hover, a.btn:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+    button.primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+    button.danger:hover { background: rgba(244, 63, 94, 0.24); }
+    button.sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+
+    /* Stats */
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
       margin-bottom: 18px;
     }
     .stat {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 15px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat .val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .stat::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--accent, var(--indigo));
+      opacity: 0.75;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Sections */
     .section {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 17px;
+      padding: 18px;
       margin-bottom: 18px;
-      overflow-x: auto;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
     }
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.025em; }
+    h2 { margin: 0; font-size: 15.5px; letter-spacing: -0.015em; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .mono { font-family: var(--mono); }
+
+    /* Inputs */
+    label { display: block; font-size: 11.5px; color: var(--text-soft); margin: 12px 0 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(99, 102, 241, 0.7);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+    textarea { min-height: 68px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+    .pw-toggle:hover { color: var(--text); transform: translateY(-50%); }
+
+    /* Worker grid */
+    .worker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .worker-card {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .worker-card.stale { border-color: rgba(244, 63, 94, 0.5); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
     th, td {
-      padding: 9px 10px;
+      padding: 11px 12px;
       text-align: left;
-      border-bottom: 1px solid rgba(41, 54, 84, 0.7);
-      font-size: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      font-size: 12.5px;
       vertical-align: top;
     }
-    th { color: var(--muted); background: var(--card2); font-weight: 600; }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: #0b1120;
-      margin: 1px 2px 1px 0;
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--muted);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      background: rgba(6, 9, 19, 0.55);
     }
-    .b-green { color: #86efac; border-color: #166534; background: #052e16; }
-    .b-red { color: #fecaca; border-color: #991b1b; background: #450a0a; }
-    .b-amber { color: #fde68a; border-color: #92400e; background: #451a03; }
-    .b-blue { color: #bfdbfe; border-color: #1d4ed8; background: #172554; }
-    .b-purple { color: #e9d5ff; border-color: #7e22ce; background: #3b0764; }
-    .mono { font-family: ui-monospace, monospace; font-size: 11px; }
+    tbody tr { transition: background 0.12s ease; }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(168, 85, 247, 0.35));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #e0e7ff;
+      flex-shrink: 0;
+    }
+    .client-cell { display: flex; align-items: center; gap: 10px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      margin: 1px 2px 1px 0;
+      letter-spacing: 0.02em;
+    }
+    .b-green { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.38); background: rgba(16, 185, 129, 0.12); }
+    .b-red { color: #fda4af; border-color: rgba(244, 63, 94, 0.38); background: rgba(244, 63, 94, 0.12); }
+    .b-amber { color: #fcd34d; border-color: rgba(245, 158, 11, 0.38); background: rgba(245, 158, 11, 0.12); }
+    .b-sky { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.36); background: rgba(56, 189, 248, 0.12); }
+    .b-purple { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.38); background: rgba(168, 85, 247, 0.12); }
+    .b-indigo { color: #c7d2fe; border-color: rgba(99, 102, 241, 0.42); background: rgba(99, 102, 241, 0.14); }
+
+    .wl-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
+    .wl-tag { font-size: 9.5px; font-weight: 700; color: var(--muted); min-width: 28px; }
+    .ip-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .toolbar input, .toolbar select { width: auto; min-width: 170px; padding: 7px 10px; font-size: 12.5px; }
+
+    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
-    .modal-bg.open { display: flex; }
+    .modal-bg.open { display: flex; animation: fadeIn 0.15s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .modal {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 92vh;
       overflow-y: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
     }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .checks { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
-    .checks label { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); font-weight: 500; }
-    .checks input { width: auto; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .key-box {
-      background: #0b1120;
-      border: 1px solid var(--green);
-      border-radius: 10px;
-      padding: 12px;
-      word-break: break-all;
-      font-family: ui-monospace, monospace;
-      font-size: 13px;
-      color: #86efac;
-      margin: 10px 0;
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+    .hint-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      font-size: 11.5px;
+      color: #c7d2fe;
     }
-    .msg { font-size: 12px; margin-top: 8px; }
-    .msg.err { color: #fca5a5; }
-    .msg.ok { color: #86efac; }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 11px; }
-    .worker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .worker-card {
-      background: var(--card2);
+    .checks { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      margin: 0;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--surface-inset);
+      cursor: pointer;
+      color: var(--text-soft);
       font-size: 12px;
+      font-weight: 600;
     }
-    .worker-card.stale { border-color: var(--red); }
+    .check-pill input { width: auto; accent-color: var(--indigo); }
+    .key-box {
+      background: var(--surface-inset);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 11px;
+      padding: 13px;
+      word-break: break-all;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #6ee7b7;
+      margin: 8px 0 12px;
+    }
+    .code-out {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      max-height: 360px;
+      color: #e2e8f0;
+    }
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #111b33;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      animation: slideUp 0.18s ease;
+    }
+    .toast.ok { border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .toast.err { border-color: rgba(244, 63, 94, 0.45); color: #fecdd3; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none !important; }
+    .msg-err { color: #fda4af; font-size: 12px; margin-top: 8px; min-height: 16px; }
+    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot-red { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
   </style>
 </head>
 <body>
-  <!-- Login View -->
-  <div id="loginView" class="login-box">
-    <h1 style="margin-bottom:6px">Admin Panel Login</h1>
-    <div class="muted">Enter your <code>ADMIN_API_KEY</code> from <code>.env</code> (or temp dev key from server console).</div>
-    <label for="adminKeyInput">Admin API Key</label>
-    <input id="adminKeyInput" type="password" placeholder="wga_admin_..." />
-    <div style="margin-top:14px;display:flex;gap:8px">
-      <button class="primary" id="loginBtn" style="flex:1">Sign In</button>
-      <a class="btn" href="/">Live Feed</a>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h1>WinGo SaaS Console</h1>
+      <p class="muted" style="margin:6px 0 16px;line-height:1.5">
+        Manage API keys, IP &amp; domain whitelists, rate limits, plan expiries, and live request logs.
+      </p>
+      <label for="adminKeyInput">Admin API Key</label>
+      <div class="pw-wrap">
+        <input id="adminKeyInput" type="password" placeholder="wga_admin_..." style="padding-right:42px" />
+        <button type="button" class="pw-toggle" id="togglePwBtn" title="Show/Hide Key">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="msg-err" id="loginErr"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="primary" id="loginBtn" style="flex:1;padding:10px">Sign In to Console</button>
+        <a class="btn" href="/">Live Feed</a>
+      </div>
+      <div class="muted" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        Find your key in <code>.env</code> as <code>ADMIN_API_KEY</code> (or use the temporary dev key printed at server startup).
+      </div>
     </div>
-    <div class="msg err" id="loginErr"></div>
   </div>
 
-  <!-- Main Admin App -->
+  <!-- MAIN ADMIN CONSOLE -->
   <div id="appView" class="hidden">
-    <header>
-      <div>
-        <h1>WinGo Data API — SaaS Admin Panel</h1>
-        <div class="muted" id="modeBadge">Loading...</div>
-      </div>
-      <div class="nav">
-        <a class="btn" href="/">Live Feed</a>
-        <a class="btn" href="/docs">API Docs</a>
-        <button id="refreshBtn">Refresh</button>
-        <button id="logoutBtn">Logout</button>
-      </div>
-    </header>
+    <div class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">WinGo Admin Console</div>
+            <div class="brand-sub" id="modeBadge">Loading…</div>
+          </div>
+        </a>
 
-    <div class="stats" id="statsGrid"></div>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="clients">Clients &amp; Keys</button>
+          <button class="tab-btn" data-tab="logs">Usage Logs</button>
+          <button class="tab-btn" data-tab="tester">Live API Tester</button>
+        </div>
 
-    <div class="section">
-      <div class="section-head">
-        <h2>Collector Worker Health</h2>
-      </div>
-      <div class="worker-grid" id="workerGrid"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
-        <h2>API Clients (Keys, IP & Domain Whitelist)</h2>
-        <button class="primary" id="newClientBtn">+ Create Client</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Client</th>
-            <th>Key</th>
-            <th>Mode</th>
-            <th>IP / Domain Whitelist</th>
-            <th>Games</th>
-            <th>Plan / Expiry</th>
-            <th>Rate</th>
-            <th>Hits</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="clientsBody"></tbody>
-      </table>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
-        <h2>Recent API Usage Logs</h2>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="logStatusFilter" style="width:150px">
-            <option value="">All statuses</option>
-            <option value="200">200 OK</option>
-            <option value="401">401 Unauthorized</option>
-            <option value="403">403 Forbidden (IP/Domain/Plan)</option>
-            <option value="429">429 Rate Limited</option>
-          </select>
+        <div class="toolbar">
+          <a class="btn" href="/">Live Feed</a>
+          <a class="btn" href="/docs">Docs</a>
+          <button id="refreshBtn" title="Refresh data">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+          <button id="logoutBtn">Logout</button>
         </div>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Client</th>
-            <th>Endpoint</th>
-            <th>Game</th>
-            <th>IP</th>
-            <th>Origin</th>
-            <th>Status</th>
-            <th>Latency</th>
-            <th>Reason</th>
-          </tr>
-        </thead>
-        <tbody id="logsBody"></tbody>
-      </table>
     </div>
+
+    <main class="container">
+      <div class="stats" id="statsGrid"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>Collector Worker Health</h2>
+          <span class="muted" id="workerUpdated">—</span>
+        </div>
+        <div class="worker-grid" id="workerGrid"></div>
+      </div>
+
+      <!-- TAB: CLIENTS -->
+      <div id="tab-clients" class="section">
+        <div class="section-head">
+          <div>
+            <h2>API Clients &amp; Whitelist</h2>
+            <div class="muted">Configure IP whitelisting, domain locking, game access, rate limits, and plan expiry.</div>
+          </div>
+          <div class="toolbar">
+            <input id="clientSearch" placeholder="Search name, IP, domain…" />
+            <select id="clientStatusFilter" style="min-width:130px">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="expired">Expired</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <button class="primary" id="newClientBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New Client
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Key Prefix</th>
+                <th>Mode</th>
+                <th>Whitelist Rules</th>
+                <th>Games</th>
+                <th>Validity</th>
+                <th>Rate</th>
+                <th>Usage</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: LOGS -->
+      <div id="tab-logs" class="section hidden">
+        <div class="section-head">
+          <div>
+            <h2>Live Request &amp; Security Logs</h2>
+            <div class="muted">Every authenticated call and blocked attempt (IP/Domain/Quota/Expiry) is tracked here.</div>
+          </div>
+          <div class="toolbar">
+            <select id="logStatusFilter">
+              <option value="">All Status Codes</option>
+              <option value="200">200 OK</option>
+              <option value="401">401 Unauthorized</option>
+              <option value="403">403 Forbidden (Blocked)</option>
+              <option value="429">429 Rate Limited</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Client</th>
+                <th>Endpoint</th>
+                <th>Game</th>
+                <th>IP Address</th>
+                <th>Origin Domain</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: TESTER -->
+      <div id="tab-tester" class="section hidden">
+        <div class="section-head">
+          <div>
+            <h2>Live API Key Tester</h2>
+            <div class="muted">Verify any client API key, game permission, origin check, and rate-limit headers right from the console.</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="testKey">Client API Key (<code>x-api-key</code>)</label>
+            <input id="testKey" placeholder="wga_live_..." />
+          </div>
+          <div>
+            <label for="testEndpoint">Endpoint</label>
+            <select id="testEndpoint">
+              <option value="/api/v1/latest">GET /api/v1/latest</option>
+              <option value="/api/v1/history">GET /api/v1/history?limit=5</option>
+              <option value="/api/v1/status">GET /api/v1/status</option>
+              <option value="/api/v1/games">GET /api/v1/games</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="testGame">Game Code</label>
+            <select id="testGame">
+              <option value="WinGo_30S">WinGo_30S</option>
+              <option value="WinGo_1M" selected>WinGo_1M</option>
+              <option value="WinGo_3M">WinGo_3M</option>
+              <option value="WinGo_5M">WinGo_5M</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="primary" id="runTestBtn" style="width:100%;height:38px">Send Test Request</button>
+          </div>
+        </div>
+        <div id="testMeta" class="muted" style="margin-top:12px"></div>
+        <pre class="code-out" id="testOutput">// Response JSON will appear here</pre>
+      </div>
+    </main>
   </div>
 
-  <!-- Create/Edit Client Modal -->
+  <!-- CREATE/EDIT CLIENT MODAL -->
   <div class="modal-bg" id="clientModal">
     <div class="modal">
-      <h2 id="modalTitle">Create API Client</h2>
+      <div class="section-head" style="margin-bottom:6px">
+        <h2 id="modalTitle">Create API Client</h2>
+        <button type="button" class="sm" id="closeClientX">✕</button>
+      </div>
       <form id="clientForm">
         <input type="hidden" id="editId" />
         <label for="fName">Client Name</label>
-        <input id="fName" required placeholder="e.g. Client A (Production)" />
+        <input id="fName" required placeholder="e.g. Royal Group Prod Server" />
 
         <div class="row2">
           <div>
             <label for="fMode">Verification Mode</label>
             <select id="fMode">
-              <option value="ip_only">ip_only (Best for VPS/Backend)</option>
-              <option value="both">both (IP + Domain required)</option>
-              <option value="domain_only">domain_only (Browser / CORS)</option>
-              <option value="either">either (IP OR Domain match)</option>
+              <option value="ip_only">ip_only — Server IP Whitelist</option>
+              <option value="both">both — IP + Domain Required</option>
+              <option value="domain_only">domain_only — Browser Origin Lock</option>
+              <option value="either">either — IP or Domain Match</option>
             </select>
           </div>
           <div>
@@ -300,19 +647,20 @@
             <input id="fRate" type="number" min="1" max="10000" value="60" />
           </div>
         </div>
+        <div class="hint-box" id="modeHint"></div>
 
-        <label for="fIps">Allowed IPs (comma or newline; supports IPv4 CIDR like <code>203.0.113.0/24</code> or <code>127.0.0.1</code>)</label>
+        <label for="fIps">Allowed IPs (one per line or comma; supports CIDR like <code>203.0.113.0/24</code>)</label>
         <textarea id="fIps" placeholder="127.0.0.1&#10;72.61.237.185"></textarea>
 
-        <label for="fDomains">Allowed Domains (comma or newline; supports wildcard <code>*.example.com</code>)</label>
+        <label for="fDomains">Allowed Domains (one per line or comma; supports <code>*.example.com</code>)</label>
         <textarea id="fDomains" placeholder="royalgamesplay.com&#10;*.example.com"></textarea>
 
         <label>Allowed Games</label>
         <div class="checks">
-          <label><input type="checkbox" name="fGame" value="WinGo_30S" checked /> WinGo_30S</label>
-          <label><input type="checkbox" name="fGame" value="WinGo_1M" checked /> WinGo_1M</label>
-          <label><input type="checkbox" name="fGame" value="WinGo_3M" checked /> WinGo_3M</label>
-          <label><input type="checkbox" name="fGame" value="WinGo_5M" checked /> WinGo_5M</label>
+          <label class="check-pill"><input type="checkbox" name="fGame" value="WinGo_30S" checked /> WinGo_30S</label>
+          <label class="check-pill"><input type="checkbox" name="fGame" value="WinGo_1M" checked /> WinGo_1M</label>
+          <label class="check-pill"><input type="checkbox" name="fGame" value="WinGo_3M" checked /> WinGo_3M</label>
+          <label class="check-pill"><input type="checkbox" name="fGame" value="WinGo_5M" checked /> WinGo_5M</label>
         </div>
 
         <div class="row2" id="durationRow">
@@ -321,7 +669,7 @@
             <input id="fDays" type="number" min="1" max="3650" value="30" />
           </div>
           <div>
-            <label for="fStatus">Status</label>
+            <label for="fStatus">Account Status</label>
             <select id="fStatus">
               <option value="active">active</option>
               <option value="suspended">suspended</option>
@@ -329,38 +677,62 @@
           </div>
         </div>
 
-        <label for="fNotes">Notes (optional)</label>
-        <input id="fNotes" placeholder="e.g. Rs 6,000/mo plan, Telegram @..." />
+        <label for="fNotes">Internal Notes (optional)</label>
+        <input id="fNotes" placeholder="e.g. Monthly plan, Telegram @client" />
 
-        <div class="msg err" id="formErr"></div>
+        <div class="msg-err" id="formErr"></div>
 
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
           <button type="button" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="primary" id="saveClientBtn">Save Client</button>
+          <button type="submit" class="primary">Save Client</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- One-time API Key Reveal Modal -->
+  <!-- ONE-TIME KEY REVEAL MODAL -->
   <div class="modal-bg" id="keyModal">
     <div class="modal">
-      <h2 id="keyModalTitle">Client API Key (Shown Once!)</h2>
-      <div class="muted">Save this key securely and share it with the client. Only a SHA-256 hash is stored in the database.</div>
+      <h2 id="keyModalTitle">API Key Ready (Shown Once!)</h2>
+      <p class="muted" style="margin:6px 0 12px">Copy and send this key to your client now. Only its SHA-256 hash is stored in the database.</p>
+      <label>Raw API Key</label>
       <div class="key-box" id="revealedKey"></div>
       <label>Quick Test Command (cURL)</label>
-      <div class="key-box" style="color:#bfdbfe;border-color:#2563eb;font-size:11px" id="revealedCurl"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-        <button id="copyKeyBtn" class="primary">Copy Key</button>
+      <div class="key-box" style="color:#bfdbfe;border-color:rgba(56,189,248,0.4);font-size:11.5px" id="revealedCurl"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
+        <button id="copyCurlBtn">Copy cURL</button>
+        <button id="copyKeyBtn" class="primary">Copy API Key</button>
         <button id="closeKeyBtn">Done</button>
       </div>
     </div>
   </div>
 
+  <!-- CONFIRM MODAL -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal" style="max-width:420px">
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p class="muted" id="confirmText" style="margin:10px 0 18px;line-height:1.5"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="confirmCancelBtn">Cancel</button>
+        <button id="confirmOkBtn" class="danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+
   <script>
     const STORAGE_KEY = 'wingo_admin_key';
+    const MODE_HINTS = {
+      ip_only: 'Best for backend/VPS buyers (Node, PHP, Python). Checks real public IP — hardest to spoof.',
+      both: 'Maximum security: client must match BOTH an allowed IP and an allowed Origin/Referer domain.',
+      domain_only: 'For browser apps (React/Next.js). Checks HTTP Origin or Referer hostname (supports *.domain.com).',
+      either: 'Flexible mode: request passes if either the IP OR the Origin/Referer domain matches.',
+    };
+
     let adminKey = sessionStorage.getItem(STORAGE_KEY) || '';
     let clientsCache = [];
+    let confirmCallback = null;
 
     function esc(v) {
       return String(v ?? '')
@@ -369,6 +741,22 @@
         .replaceAll('>', '&gt;')
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#39;');
+    }
+
+    function toast(msg, type = 'ok') {
+      const wrap = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3000);
+    }
+
+    function askConfirm(title, text, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('open');
     }
 
     async function api(path, opts = {}) {
@@ -381,9 +769,7 @@
         },
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(json?.error?.message || ('HTTP ' + res.status));
-      }
+      if (!res.ok) throw new Error(json?.error?.message || ('HTTP ' + res.status));
       return json;
     }
 
@@ -411,107 +797,148 @@
       }
     }
 
+    function renderClients() {
+      const q = document.getElementById('clientSearch').value.trim().toLowerCase();
+      const statusF = document.getElementById('clientStatusFilter').value;
+
+      const filtered = clientsCache.filter(c => {
+        const expMs = new Date(c.expiresAt).getTime();
+        const isExpired = expMs <= Date.now();
+        const effStatus = c.status !== 'active' ? 'suspended' : (isExpired ? 'expired' : 'active');
+        if (statusF && effStatus !== statusF) return false;
+        if (!q) return true;
+        return (
+          (c.clientName || '').toLowerCase().includes(q) ||
+          (c.allowedIps || []).join(' ').toLowerCase().includes(q) ||
+          (c.allowedDomains || []).join(' ').toLowerCase().includes(q) ||
+          (c.keyPrefix || '').toLowerCase().includes(q)
+        );
+      });
+
+      const body = document.getElementById('clientsBody');
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px" class="muted">No matching clients found. Click <strong>+ New Client</strong> to generate your first API key.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(c => {
+        const expMs = new Date(c.expiresAt).getTime();
+        const isExpired = expMs <= Date.now();
+        const daysLeft = Math.max(0, Math.ceil((expMs - Date.now()) / 86400000));
+        const initials = (c.clientName || '?').split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
+        const statusBadge = c.status !== 'active'
+          ? '<span class="badge b-red"><span class="dot dot-red"></span>suspended</span>'
+          : isExpired
+            ? '<span class="badge b-amber">expired</span>'
+            : '<span class="badge b-green"><span class="dot dot-green"></span>active</span>';
+
+        const ipsHtml = c.allowedIps?.length
+          ? c.allowedIps.map(ip => '<span class="ip-chip">' + esc(ip) + '</span>').join('')
+          : '<span class="muted">none</span>';
+        const domsHtml = c.allowedDomains?.length
+          ? c.allowedDomains.map(dm => '<span class="ip-chip">' + esc(dm) + '</span>').join('')
+          : '<span class="muted">none</span>';
+
+        return '<tr>' +
+          '<td><div class="client-cell"><div class="avatar">' + esc(initials) + '</div><div><div style="font-weight:700">' + esc(c.clientName) + '</div>' + (c.notes ? '<div class="muted">' + esc(c.notes) + '</div>' : '') + '</div></div></td>' +
+          '<td class="mono" style="color:#a5b4fc">' + esc(c.keyPrefix) + '</td>' +
+          '<td><span class="badge b-purple">' + esc(c.verifyMode) + '</span></td>' +
+          '<td>' +
+            '<div class="wl-line"><span class="wl-tag">IP</span>' + ipsHtml + '</div>' +
+            '<div class="wl-line"><span class="wl-tag">DOM</span>' + domsHtml + '</div>' +
+          '</td>' +
+          '<td>' + (c.allowedGames || []).map(g => '<span class="badge b-sky">' + esc(g.replace('WinGo_', '')) + '</span>').join('') + '</td>' +
+          '<td><div>' + new Date(c.expiresAt).toLocaleDateString() + '</div><div class="muted">' + (isExpired ? 'Expired' : daysLeft + 'd left') + '</div></td>' +
+          '<td class="mono">' + c.rateLimitPerMin + '/m</td>' +
+          '<td><div style="font-weight:700">' + (c.usageCount || 0) + '</div>' + (c.lastIp ? '<div class="muted mono">' + esc(c.lastIp) + '</div>' : '') + '</td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td><div class="actions">' +
+            '<button class="sm" onclick="editClient(\'' + esc(c.id) + '\')">Edit</button>' +
+            '<button class="sm" onclick="rotateKey(\'' + esc(c.id) + '\')">Rotate</button>' +
+            '<button class="sm" onclick="extendClient(\'' + esc(c.id) + '\')">+30d</button>' +
+            '<button class="sm" onclick="toggleStatus(\'' + esc(c.id) + '\',\'' + esc(c.status) + '\')">' + (c.status === 'active' ? 'Pause' : 'Enable') + '</button>' +
+            '<button class="sm danger" onclick="deleteClient(\'' + esc(c.id) + '\',\'' + esc(c.clientName) + '\')">Del</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
     async function loadAll() {
       try {
         const statusFilter = document.getElementById('logStatusFilter').value;
         const [ov, cl, lg] = await Promise.all([
           api('/api/admin/overview'),
           api('/api/admin/clients'),
-          api('/api/admin/logs?limit=60' + (statusFilter ? '&statusCode=' + statusFilter : '')),
+          api('/api/admin/logs?limit=80' + (statusFilter ? '&statusCode=' + statusFilter : '')),
         ]);
 
         const d = ov.data;
         document.getElementById('modeBadge').textContent =
-          'STORAGE_MODE=' + d.storageMode.toUpperCase() + ' · DATA_SOURCE=' + d.worker.sourceMode.toUpperCase();
+          'STORAGE=' + d.storageMode.toUpperCase() + ' · SOURCE=' + d.worker.sourceMode.toUpperCase();
+        document.getElementById('workerUpdated').textContent = 'Checked ' + new Date().toLocaleTimeString();
 
+        const errRate = d.requests24h ? Math.round((d.errors24h / d.requests24h) * 100) : 0;
         document.getElementById('statsGrid').innerHTML = [
-          ['Total Clients', d.totalClients],
-          ['Active Clients', d.activeClients],
-          ['Expired', d.expiredClients],
-          ['Suspended', d.suspendedClients],
-          ['Requests (24h)', d.requests24h],
-          ['Errors (24h)', d.errors24h],
-        ].map(([l, v]) => '<div class="stat"><div class="label">' + l + '</div><div class="val">' + v + '</div></div>').join('');
+          ['Total Clients', d.totalClients, 'All registered keys', '#6366f1'],
+          ['Active Plans', d.activeClients, 'Valid & unpaused', '#10b981'],
+          ['Expired', d.expiredClients, 'Needs renewal', '#f59e0b'],
+          ['Suspended', d.suspendedClients, 'Manually blocked', '#f43f5e'],
+          ['Requests (24h)', d.requests24h, 'Authenticated + blocked', '#38bdf8'],
+          ['Errors (24h)', d.errors24h, errRate + '% error rate', '#a855f7'],
+        ].map(([l, v, s, c]) =>
+          '<div class="stat" style="--accent:' + c + '"><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div><div class="stat-sub">' + s + '</div></div>'
+        ).join('');
 
-        document.getElementById('workerGrid').innerHTML = Object.entries(d.worker.intervals || {}).map(([k, w]) =>
+        document.getElementById('workerGrid').innerHTML = Object.entries(d.worker.intervals || {}).map(([, w]) =>
           '<div class="worker-card ' + (w.stale ? 'stale' : '') + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center">' +
-              '<strong>' + esc(w.gameCode) + '</strong>' +
-              '<span class="badge ' + (w.stale ? 'b-red' : 'b-green') + '">' + (w.stale ? 'STALE' : 'OK') + '</span>' +
+              '<strong style="font-size:13.5px">' + esc(w.gameCode) + '</strong>' +
+              '<span class="badge ' + (w.stale ? 'b-red' : 'b-green') + '"><span class="dot ' + (w.stale ? 'dot-red' : 'dot-green') + '"></span>' + (w.stale ? 'STALE' : 'HEALTHY') + '</span>' +
             '</div>' +
-            '<div class="muted" style="margin-top:4px">Latest: <span class="mono">' + esc(w.lastIssue || '-') + ' → ' + esc(w.lastNumber ?? '-') + '</span></div>' +
-            '<div class="muted">Lag: ' + (w.lagMs !== null ? Math.round(w.lagMs / 1000) + 's' : '-') + (w.lastError ? ' · Err: ' + esc(w.lastError) : '') + '</div>' +
+            '<div class="mono muted">Issue: ' + esc(w.lastIssue || '-') + ' → <strong style="color:var(--text)">' + esc(w.lastNumber ?? '-') + '</strong></div>' +
+            '<div class="muted">Lag: ' + (w.lagMs !== null ? Math.round(w.lagMs / 1000) + 's' : '-') + (w.lastError ? ' · ' + esc(w.lastError) : '') + '</div>' +
           '</div>'
         ).join('');
 
         clientsCache = cl.data.clients || [];
-        const body = document.getElementById('clientsBody');
-        if (clientsCache.length === 0) {
-          body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px" class="muted">No clients yet. Click "+ Create Client" to generate your first API key.</td></tr>';
-        } else {
-          body.innerHTML = clientsCache.map(c => {
-            const expMs = new Date(c.expiresAt).getTime();
-            const isExpired = expMs <= Date.now();
-            const daysLeft = Math.max(0, Math.ceil((expMs - Date.now()) / 86400000));
-            const statusBadge = c.status !== 'active'
-              ? '<span class="badge b-red">suspended</span>'
-              : isExpired
-                ? '<span class="badge b-amber">expired</span>'
-                : '<span class="badge b-green">active</span>';
-
-            return '<tr>' +
-              '<td><strong>' + esc(c.clientName) + '</strong>' + (c.notes ? '<div class="muted">' + esc(c.notes) + '</div>' : '') + '</td>' +
-              '<td class="mono">' + esc(c.keyPrefix) + '</td>' +
-              '<td><span class="badge b-purple">' + esc(c.verifyMode) + '</span></td>' +
-              '<td class="mono">' +
-                '<div>IP: ' + (c.allowedIps?.length ? esc(c.allowedIps.join(', ')) : '<span class="muted">none</span>') + '</div>' +
-                '<div>DOM: ' + (c.allowedDomains?.length ? esc(c.allowedDomains.join(', ')) : '<span class="muted">none</span>') + '</div>' +
-              '</td>' +
-              '<td>' + (c.allowedGames || []).map(g => '<span class="badge b-blue">' + esc(g.replace('WinGo_', '')) + '</span>').join('') + '</td>' +
-              '<td>' + new Date(c.expiresAt).toLocaleDateString() + '<div class="muted">' + (isExpired ? 'Expired' : daysLeft + 'd left') + '</div></td>' +
-              '<td>' + c.rateLimitPerMin + '/m</td>' +
-              '<td>' + (c.usageCount || 0) + (c.lastIp ? '<div class="muted mono">' + esc(c.lastIp) + '</div>' : '') + '</td>' +
-              '<td>' + statusBadge + '</td>' +
-              '<td><div class="actions">' +
-                '<button class="sm" onclick="editClient(\'' + esc(c.id) + '\')">Edit</button>' +
-                '<button class="sm" onclick="rotateKey(\'' + esc(c.id) + '\')">Rotate</button>' +
-                '<button class="sm" onclick="extendClient(\'' + esc(c.id) + '\')">+30d</button>' +
-                '<button class="sm" onclick="toggleStatus(\'' + esc(c.id) + '\',\'' + esc(c.status) + '\')">' + (c.status === 'active' ? 'Suspend' : 'Activate') + '</button>' +
-                '<button class="sm danger" onclick="deleteClient(\'' + esc(c.id) + '\',\'' + esc(c.clientName) + '\')">Del</button>' +
-              '</div></td>' +
-            '</tr>';
-          }).join('');
-        }
+        renderClients();
 
         const logs = lg.data.logs || [];
         document.getElementById('logsBody').innerHTML = logs.length === 0
-          ? '<tr><td colspan="9" style="text-align:center;padding:18px" class="muted">No API requests logged yet.</td></tr>'
+          ? '<tr><td colspan="9" style="text-align:center;padding:24px" class="muted">No API requests logged yet. Use the <strong>Live API Tester</strong> tab to fire a request!</td></tr>'
           : logs.map(l => {
               const cls = l.statusCode >= 400 ? 'b-red' : 'b-green';
+              const latColor = l.latencyMs < 50 ? '#6ee7b7' : (l.latencyMs < 200 ? '#fcd34d' : '#fda4af');
               return '<tr>' +
                 '<td class="mono muted">' + new Date(l.createdAt).toLocaleTimeString() + '</td>' +
-                '<td>' + esc(l.clientName || l.keyPrefix || '-') + '</td>' +
+                '<td><strong>' + esc(l.clientName || l.keyPrefix || '—') + '</strong></td>' +
                 '<td class="mono">' + esc(l.endpoint) + '</td>' +
-                '<td class="mono">' + esc(l.game || '-') + '</td>' +
-                '<td class="mono">' + esc(l.ip || '-') + '</td>' +
-                '<td class="mono">' + esc(l.origin || '-') + '</td>' +
+                '<td><span class="badge b-sky">' + esc(l.game || '—') + '</span></td>' +
+                '<td class="mono">' + esc(l.ip || '—') + '</td>' +
+                '<td class="mono muted">' + esc(l.origin || '—') + '</td>' +
                 '<td><span class="badge ' + cls + '">' + l.statusCode + '</span></td>' +
-                '<td class="muted">' + l.latencyMs + 'ms</td>' +
-                '<td class="muted">' + esc(l.errorReason || '') + '</td>' +
+                '<td class="mono" style="color:' + latColor + '">' + l.latencyMs + 'ms</td>' +
+                '<td class="muted">' + esc(l.errorReason || '—') + '</td>' +
               '</tr>';
             }).join('');
       } catch (err) {
         if (/admin key/i.test(err.message)) showLogin(err.message);
-        else alert('Error: ' + err.message);
+        else toast(err.message, 'err');
       }
+    }
+
+    function updateModeHint() {
+      const m = document.getElementById('fMode').value;
+      document.getElementById('modeHint').textContent = MODE_HINTS[m] || '';
     }
 
     function openClientModal(client = null) {
       document.getElementById('formErr').textContent = '';
       document.getElementById('editId').value = client?.id || '';
-      document.getElementById('modalTitle').textContent = client ? 'Edit Client: ' + client.clientName : 'Create API Client';
+      document.getElementById('modalTitle').textContent = client ? 'Edit Client: ' + client.clientName : 'Create New API Client';
       document.getElementById('fName').value = client?.clientName || '';
       document.getElementById('fMode').value = client?.verifyMode || 'ip_only';
+      updateModeHint();
       document.getElementById('fRate').value = client?.rateLimitPerMin || 60;
       document.getElementById('fIps').value = (client?.allowedIps || []).join('\n');
       document.getElementById('fDomains').value = (client?.allowedDomains || []).join('\n');
@@ -527,9 +954,9 @@
     function showRevealedKey(title, key) {
       document.getElementById('keyModalTitle').textContent = title;
       document.getElementById('revealedKey').textContent = key;
-      const origin = window.location.origin;
+      document.getElementById('testKey').value = key;
       document.getElementById('revealedCurl').textContent =
-        'curl -H "x-api-key: ' + key + '" "' + origin + '/api/v1/latest?game=WinGo_1M"';
+        'curl -H "x-api-key: ' + key + '" "' + window.location.origin + '/api/v1/latest?game=WinGo_1M"';
       document.getElementById('keyModal').classList.add('open');
     }
 
@@ -538,43 +965,105 @@
       if (c) openClientModal(c);
     };
 
-    window.rotateKey = async (id) => {
-      if (!confirm('Rotate API key? Purani key turant invalid ho jayegi!')) return;
-      const res = await api('/api/admin/clients/' + id + '/rotate-key', { method: 'POST' });
-      showRevealedKey('New API Key (Old Key Invalidated)', res.data.apiKey);
-      await loadAll();
+    window.rotateKey = (id) => {
+      askConfirm('Rotate API Key?', 'Purani key turant invalid ho jayegi aur nayi key sirf ek baar dikhegi.', async () => {
+        const res = await api('/api/admin/clients/' + id + '/rotate-key', { method: 'POST' });
+        showRevealedKey('API Key Rotated (Save Now!)', res.data.apiKey);
+        toast('API key rotated');
+        await loadAll();
+      });
     };
 
     window.extendClient = async (id) => {
       await api('/api/admin/clients/' + id + '/extend', { method: 'POST', body: JSON.stringify({ days: 30 }) });
+      toast('Plan extended by 30 days');
       await loadAll();
     };
 
     window.toggleStatus = async (id, currentStatus) => {
       const next = currentStatus === 'active' ? 'suspended' : 'active';
       await api('/api/admin/clients/' + id, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+      toast('Client ' + (next === 'active' ? 'enabled' : 'paused'));
       await loadAll();
     };
 
-    window.deleteClient = async (id, name) => {
-      if (!confirm('Delete client "' + name + '" permanently?')) return;
-      await api('/api/admin/clients/' + id, { method: 'DELETE' });
-      await loadAll();
+    window.deleteClient = (id, name) => {
+      askConfirm('Delete "' + name + '"?', 'Yeh client aur uski API key permanently delete ho jayegi.', async () => {
+        await api('/api/admin/clients/' + id, { method: 'DELETE' });
+        toast('Client deleted');
+        await loadAll();
+      });
     };
 
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['clients', 'logs', 'tester'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      };
+    });
+
+    // Events
+    document.getElementById('togglePwBtn').onclick = () => {
+      const inp = document.getElementById('adminKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
     document.getElementById('loginBtn').onclick = () => tryLogin(document.getElementById('adminKeyInput').value);
-    document.getElementById('adminKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(e.target.value); });
+    document.getElementById('adminKeyInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(e.target.value); });
     document.getElementById('logoutBtn').onclick = () => { sessionStorage.removeItem(STORAGE_KEY); adminKey = ''; showLogin(); };
-    document.getElementById('refreshBtn').onclick = loadAll;
+    document.getElementById('refreshBtn').onclick = async () => { await loadAll(); toast('Refreshed'); };
     document.getElementById('logStatusFilter').onchange = loadAll;
+    document.getElementById('clientSearch').oninput = renderClients;
+    document.getElementById('clientStatusFilter').onchange = renderClients;
+    document.getElementById('fMode').onchange = updateModeHint;
     document.getElementById('newClientBtn').onclick = () => openClientModal(null);
     document.getElementById('cancelModalBtn').onclick = () => document.getElementById('clientModal').classList.remove('open');
+    document.getElementById('closeClientX').onclick = () => document.getElementById('clientModal').classList.remove('open');
     document.getElementById('closeKeyBtn').onclick = () => document.getElementById('keyModal').classList.remove('open');
+    document.getElementById('confirmCancelBtn').onclick = () => { document.getElementById('confirmModal').classList.remove('open'); confirmCallback = null; };
+    document.getElementById('confirmOkBtn').onclick = async () => {
+      document.getElementById('confirmModal').classList.remove('open');
+      const fn = confirmCallback;
+      confirmCallback = null;
+      if (fn) {
+        try { await fn(); } catch (err) { toast(err.message, 'err'); }
+      }
+    };
+
     document.getElementById('copyKeyBtn').onclick = async () => {
-      const text = document.getElementById('revealedKey').textContent;
-      await navigator.clipboard.writeText(text);
-      document.getElementById('copyKeyBtn').textContent = 'Copied!';
-      setTimeout(() => { document.getElementById('copyKeyBtn').textContent = 'Copy Key'; }, 1500);
+      await navigator.clipboard.writeText(document.getElementById('revealedKey').textContent);
+      toast('API key copied to clipboard');
+    };
+    document.getElementById('copyCurlBtn').onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById('revealedCurl').textContent);
+      toast('cURL command copied');
+    };
+
+    document.getElementById('runTestBtn').onclick = async () => {
+      const key = document.getElementById('testKey').value.trim();
+      const ep = document.getElementById('testEndpoint').value;
+      const game = document.getElementById('testGame').value;
+      const url = ep.includes('latest') || ep.includes('history')
+        ? ep + (ep.includes('?') ? '&' : '?') + 'game=' + game
+        : ep;
+      const t0 = performance.now();
+      try {
+        const res = await fetch(url, { headers: key ? { 'x-api-key': key } : {} });
+        const ms = Math.round(performance.now() - t0);
+        const body = await res.json().catch(() => ({}));
+        const rl = res.headers.get('X-RateLimit-Remaining');
+        document.getElementById('testMeta').innerHTML =
+          '<span class="badge ' + (res.ok ? 'b-green' : 'b-red') + '">HTTP ' + res.status + '</span> ' +
+          '<span class="badge b-indigo">' + ms + ' ms</span> ' +
+          (rl !== null ? '<span class="badge b-sky">Rate remaining: ' + rl + '</span>' : '');
+        document.getElementById('testOutput').textContent = JSON.stringify(body, null, 2);
+        await loadAll();
+      } catch (err) {
+        document.getElementById('testOutput').textContent = 'Error: ' + err.message;
+      }
     };
 
     document.getElementById('clientForm').onsubmit = async (e) => {
@@ -599,10 +1088,12 @@
         if (id) {
           await api('/api/admin/clients/' + id, { method: 'PATCH', body: JSON.stringify(payload) });
           document.getElementById('clientModal').classList.remove('open');
+          toast('Client updated');
         } else {
           const res = await api('/api/admin/clients', { method: 'POST', body: JSON.stringify(payload) });
           document.getElementById('clientModal').classList.remove('open');
-          showRevealedKey('API Key Created (Save Now!)', res.data.apiKey);
+          showRevealedKey('Client Created — Copy Key Now!', res.data.apiKey);
+          toast('Client created successfully');
         }
         await loadAll();
       } catch (err) {

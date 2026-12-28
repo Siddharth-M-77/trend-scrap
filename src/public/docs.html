@@ -3,184 +3,283 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>API Documentation — WinGo Data API SaaS</title>
+  <title>API Docs — WinGo Data Cloud</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --border: #293654;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --blue: #3b82f6;
-      --green: #22c55e;
+      --bg: #060913;
+      --surface: rgba(15, 23, 42, 0.8);
+      --surface-inset: rgba(6, 9, 19, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 24px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(700px 340px at 85% -8%, rgba(56, 189, 248, 0.11), transparent 58%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      max-width: 980px;
-      margin-inline: auto;
+      line-height: 1.6;
+      min-height: 100vh;
     }
-    header {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 13px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 22px;
     }
-    a.btn {
-      color: var(--text);
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #10b981);
+      display: grid; place-items: center;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav { display: flex; gap: 8px; }
+    a.btn, button {
+      color: var(--text-soft);
       text-decoration: none;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 7px 13px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
-    a.btn.primary { background: var(--blue); border-color: var(--blue); }
+    a.btn:hover, button:hover { border-color: var(--border-strong); color: var(--text); }
+    a.btn.cta { background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: rgba(129, 140, 248, 0.5); color: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 22px 50px; }
+    .hero { margin-bottom: 24px; }
+    .hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.03em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 15px; }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 17px;
+      padding: 22px;
       margin-bottom: 18px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    h1 { margin: 0; font-size: 22px; }
-    h2 { margin: 0 0 10px; font-size: 17px; color: #93c5fd; }
-    code, pre {
-      font-family: ui-monospace, monospace;
-      font-size: 12.5px;
-    }
+    h2 { margin: 0 0 12px; font-size: 17px; letter-spacing: -0.015em; color: #c7d2fe; }
     code {
-      background: #0b1120;
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 6px;
+      color: #a5b4fc;
     }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lang-tabs { display: flex; gap: 4px; background: var(--surface-inset); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
+    .lang-btn { border: none; background: transparent; color: var(--muted); padding: 5px 11px; border-radius: 6px; font-size: 12px; }
+    .lang-btn.active { background: rgba(99, 102, 241, 0.25); color: #e0e7ff; }
     pre {
-      background: #0b1120;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 15px;
       overflow-x: auto;
-      margin: 10px 0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      margin: 0;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
+    .ep {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
       font-size: 13px;
     }
-    th { color: var(--muted); }
     .method {
-      display: inline-block;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
-      background: #052e16;
-      color: #86efac;
-      border: 1px solid #166534;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-family: var(--mono);
       font-weight: 700;
       font-size: 11px;
-      margin-right: 6px;
     }
+    .ep-desc { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 13px;
+    }
+    tr:last-child td { border-bottom: none; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>WinGo Data API v1 — Docs</h1>
-      <div style="font-size:12px;color:var(--muted)">Authentication, IP/Domain Whitelisting, Endpoints & Examples</div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">WinGo API Docs</div>
+          <div class="brand-sub">v1 REST Reference</div>
+        </div>
+      </a>
+      <div class="nav">
+        <a class="btn" href="/">Live Feed</a>
+        <a class="btn cta" href="/admin">Admin Panel</a>
+      </div>
     </div>
-    <div style="display:flex;gap:8px">
-      <a class="btn" href="/">Live Feed</a>
-      <a class="btn primary" href="/admin">Admin Panel</a>
+  </div>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>Integrate WinGo Data API in Minutes</h1>
+      <p>Low-latency JSON endpoints protected by SHA-256 API keys, IP &amp; domain whitelisting, and per-minute rate limits.</p>
     </div>
-  </header>
 
-  <div class="card">
-    <h2>1. Authentication</h2>
-    <p>Every request to <code>/api/v1/*</code> must include your API key using one of:</p>
-    <ul>
-      <li>Header: <code>x-api-key: wga_live_...</code> (recommended)</li>
-      <li>Header: <code>Authorization: Bearer wga_live_...</code></li>
-      <li>Query param: <code>?key=wga_live_...</code></li>
-    </ul>
-  </div>
+    <div class="card">
+      <h2>1. Authentication</h2>
+      <p style="margin-top:0;color:var(--text-soft)">Pass your assigned API key on every request using one of these methods:</p>
+      <ul>
+        <li><code>x-api-key: wga_live_...</code> <strong>(recommended)</strong></li>
+        <li><code>Authorization: Bearer wga_live_...</code></li>
+        <li>Query parameter: <code>?key=wga_live_...</code></li>
+      </ul>
+    </div>
 
-  <div class="card">
-    <h2>2. IP Whitelist vs Domain Whitelist (<code>verifyMode</code>)</h2>
-    <table>
-      <thead>
-        <tr><th>Mode</th><th>What is checked</th><th>Best for</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>ip_only</code></td><td>Client public IP (supports exact IP & IPv4 CIDR)</td><td>Server-to-server backends (Node, PHP, Python, VPS)</td></tr>
-        <tr><td><code>domain_only</code></td><td>HTTP <code>Origin</code> or <code>Referer</code> hostname (supports <code>*.domain.com</code>)</td><td>Browser apps (React/Next.js)</td></tr>
-        <tr><td><code>both</code></td><td>BOTH IP and Domain must match</td><td>Strictest security (API key leak protection + site lock)</td></tr>
-        <tr><td><code>either</code></td><td>Either IP OR Domain matches</td><td>Mixed setups (e.g. staging + production)</td></tr>
-      </tbody>
-    </table>
-  </div>
+    <div class="card">
+      <h2>2. Endpoints</h2>
+      <div class="ep"><span class="method">GET</span><code>/api/v1/latest?game=WinGo_1M</code><span class="ep-desc">Latest settled result + live countdown</span></div>
+      <div class="ep"><span class="method">GET</span><code>/api/v1/history?game=WinGo_1M&amp;limit=20</code><span class="ep-desc">Last N settled rounds (max 100)</span></div>
+      <div class="ep"><span class="method">GET</span><code>/api/v1/games</code><span class="ep-desc">Games enabled in your plan</span></div>
+      <div class="ep"><span class="method">GET</span><code>/api/v1/status</code><span class="ep-desc">Health, expiry, detected IP/domain &amp; quota</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:10px">
+        Supported <code>game</code> values: <code>WinGo_30S</code> (<code>30s</code>), <code>WinGo_1M</code> (<code>1min</code>), <code>WinGo_3M</code> (<code>3min</code>), <code>WinGo_5M</code> (<code>5min</code>).
+      </div>
+    </div>
 
-  <div class="card">
-    <h2>3. Customer Endpoints</h2>
-    <p><span class="method">GET</span><code>/api/v1/latest?game=WinGo_1M</code> — Latest settled result + live running period timer.</p>
-    <p><span class="method">GET</span><code>/api/v1/history?game=WinGo_1M&amp;limit=20</code> — Last N settled rounds (max 100).</p>
-    <p><span class="method">GET</span><code>/api/v1/games</code> — List of games allowed by your plan.</p>
-    <p><span class="method">GET</span><code>/api/v1/status</code> — Server health, plan expiry, remaining days, detected IP/domain, and rate limit status.</p>
-    <p style="font-size:13px;color:var(--muted)">Valid <code>game</code> values: <code>WinGo_30S</code> (or <code>30s</code>), <code>WinGo_1M</code> (or <code>1min</code>), <code>WinGo_3M</code> (or <code>3min</code>), <code>WinGo_5M</code> (or <code>5min</code>).</p>
-  </div>
+    <div class="card">
+      <h2>3. IP Whitelist vs Domain Whitelist</h2>
+      <table>
+        <thead><tr><th>Mode</th><th>What is Verified</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><code>ip_only</code></td><td>Real public IP (supports exact IP &amp; IPv4 CIDR)</td><td>Server-to-server backends (strongest)</td></tr>
+          <tr><td><code>domain_only</code></td><td>HTTP <code>Origin</code> or <code>Referer</code> (<code>*.example.com</code>)</td><td>Browser apps (React / Next.js)</td></tr>
+          <tr><td><code>both</code></td><td>Both IP <strong>and</strong> Domain must match</td><td>Strictest key-leak + site lock</td></tr>
+          <tr><td><code>either</code></td><td>Either IP <strong>or</strong> Domain matches</td><td>Mixed / staging environments</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-  <div class="card">
-    <h2>4. Code Examples</h2>
-    <p><strong>cURL</strong></p>
-    <pre>curl -H "x-api-key: YOUR_API_KEY" \
-  "http://localhost:3000/api/v1/latest?game=WinGo_1M"</pre>
-
-    <p><strong>Node.js (fetch)</strong></p>
-    <pre>const res = await fetch("http://localhost:3000/api/v1/history?game=WinGo_30S&amp;limit=10", {
+    <div class="card">
+      <div class="code-head">
+        <h2 style="margin:0">4. Quickstart Examples</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="lang-tabs">
+            <button class="lang-btn active" data-lang="curl">cURL</button>
+            <button class="lang-btn" data-lang="node">Node.js</button>
+            <button class="lang-btn" data-lang="python">Python</button>
+          </div>
+          <button id="copyCodeBtn">Copy</button>
+        </div>
+      </div>
+      <pre id="code-curl">curl -H "x-api-key: YOUR_API_KEY" \
+  "http://localhost:3050/api/v1/latest?game=WinGo_1M"</pre>
+      <pre id="code-node" class="hidden">const res = await fetch("http://localhost:3050/api/v1/history?game=WinGo_30S&limit=10", {
   headers: {
     "x-api-key": process.env.WINGO_API_KEY,
-    "origin": "https://yourdomain.com" // required only for domain_only / both modes
+    // Include origin header when verifyMode is "domain_only" or "both"
+    "origin": "https://yourdomain.com"
   }
 });
-const json = await res.json();
-console.log(json.data.results);</pre>
+const data = await res.json();
+console.log(data.data.results);</pre>
+      <pre id="code-python" class="hidden">import requests
 
-    <p><strong>Python (requests)</strong></p>
-    <pre>import requests
-r = requests.get(
-  "http://localhost:3000/api/v1/latest",
-  params={"game": "WinGo_1M"},
-  headers={"x-api-key": "YOUR_API_KEY"},
-  timeout=5,
+resp = requests.get(
+    "http://localhost:3050/api/v1/latest",
+    params={"game": "WinGo_1M"},
+    headers={"x-api-key": "YOUR_API_KEY"},
+    timeout=5,
 )
-print(r.json())</pre>
-  </div>
+print(resp.json())</pre>
+    </div>
 
-  <div class="card">
-    <h2>5. Rate Limit & Error Codes</h2>
-    <p>Responses include <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> headers.</p>
-    <table>
-      <thead><tr><th>HTTP</th><th>Code</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td>401</td><td><code>MISSING_API_KEY</code> / <code>INVALID_API_KEY</code></td><td>Missing or wrong API key</td></tr>
-        <tr><td>403</td><td><code>CLIENT_SUSPENDED</code></td><td>Admin suspended the client</td></tr>
-        <tr><td>403</td><td><code>PLAN_EXPIRED</code></td><td>Plan <code>expiresAt</code> has passed</td></tr>
-        <tr><td>403</td><td><code>ACCESS_DENIED</code></td><td>IP and/or Domain did not match whitelist</td></tr>
-        <tr><td>403</td><td><code>GAME_NOT_ALLOWED</code></td><td>Game not included in client's plan</td></tr>
-        <tr><td>429</td><td><code>RATE_LIMIT_EXCEEDED</code></td><td>Per-minute quota exceeded</td></tr>
-      </tbody>
-    </table>
-  </div>
+    <div class="card">
+      <h2>5. Rate Limit &amp; Error Codes</h2>
+      <p style="margin-top:0;color:var(--muted);font-size:13px">Every authorized response includes <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code>.</p>
+      <table>
+        <thead><tr><th>HTTP</th><th>Error Code</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>401</code></td><td><code>MISSING_API_KEY</code> / <code>INVALID_API_KEY</code></td><td>Missing or invalid API key</td></tr>
+          <tr><td><code>403</code></td><td><code>CLIENT_SUSPENDED</code></td><td>Account paused by administrator</td></tr>
+          <tr><td><code>403</code></td><td><code>PLAN_EXPIRED</code></td><td>Subscription validity has ended</td></tr>
+          <tr><td><code>403</code></td><td><code>ACCESS_DENIED</code></td><td>IP and/or Domain failed whitelist check</td></tr>
+          <tr><td><code>403</code></td><td><code>GAME_NOT_ALLOWED</code></td><td>Requested game not in client plan</td></tr>
+          <tr><td><code>429</code></td><td><code>RATE_LIMIT_EXCEEDED</code></td><td>Per-minute quota exceeded</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let activeLang = 'curl';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.onclick = () => {
+        activeLang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === btn));
+        ['curl', 'node', 'python'].forEach(l => {
+          document.getElementById('code-' + l).classList.toggle('hidden', l !== activeLang);
+        });
+      };
+    });
+    document.getElementById('copyCodeBtn').onclick = async () => {
+      const text = document.getElementById('code-' + activeLang).textContent;
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyCodeBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+    };
+  </script>
 </body>
 </html>

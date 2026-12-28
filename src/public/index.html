@@ -3,187 +3,449 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>WinGo Live Feed — Data API SaaS</title>
+  <title>WinGo Live Feed — Data API Platform</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card2: #18233c;
-      --border: #293654;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --red: #ef4444;
-      --green: #22c55e;
+      --bg: #060913;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-strong: rgba(20, 30, 52, 0.92);
+      --surface-inset: rgba(6, 9, 19, 0.65);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
+      --indigo: #6366f1;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
       --violet: #a855f7;
-      --blue: #3b82f6;
       --amber: #f59e0b;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 18px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 12% -5%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(750px 380px at 88% -8%, rgba(16, 185, 129, 0.13), transparent 58%),
+        var(--bg);
       color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.78);
       border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
-    .dot-live {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-      animation: pulse 1.6s infinite;
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .nav a {
-      color: var(--text);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #10b981);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .brand-title { font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6ee7b7;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    .nav a {
+      text-decoration: none;
+      color: var(--text-soft);
       font-size: 13px;
       font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .nav a:hover { border-color: var(--blue); }
-    .nav a.primary { background: var(--blue); border-color: var(--blue); }
-    .meta { font-size: 12px; color: var(--muted); }
-    .cards {
+    .nav a:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+    .nav a.active { background: rgba(99, 102, 241, 0.16); border-color: rgba(99, 102, 241, 0.45); color: #c7d2fe; }
+    .nav a.cta {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: rgba(129, 140, 248, 0.45);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.28);
+    }
+    .nav a.cta:hover { filter: brightness(1.08); }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+    .hero-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .panel {
-      background: var(--card);
+    .kpi {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; }
+    .kpi-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .err {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .panel.stale { border-color: var(--red); }
+    .panel:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .panel.stale { border-color: rgba(244, 63, 94, 0.55); }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981);
+      transition: width 0.8s linear;
+    }
     .panel-head {
-      padding: 14px;
-      background: var(--card2);
-      border-bottom: 1px solid var(--border);
+      padding: 15px 16px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
-    .title { font-size: 16px; font-weight: 700; }
+    .title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .submeta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
     .timer {
-      font-family: ui-monospace, monospace;
+      font-family: var(--mono);
       font-size: 15px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      color: var(--amber);
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fcd34d;
+      letter-spacing: 0.04em;
+      min-width: 68px;
+      text-align: center;
+    }
+    .timer.urgent {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
     }
     .stale-bar {
-      background: #450a0a;
-      color: #fecaca;
-      font-size: 11px;
-      padding: 6px 14px;
-      border-bottom: 1px solid #991b1b;
+      margin: 0 16px 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+      font-size: 11.5px;
     }
-    .running-bar {
-      padding: 6px 14px;
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(11, 17, 32, 0.55);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-    }
-    .latest-box {
+    .hero-draw {
+      margin: 0 16px 12px;
       padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.035), rgba(6,9,19,0.55));
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 15px;
     }
-    .num {
-      width: 52px;
-      height: 52px;
+    .ball {
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
       font-weight: 800;
       color: #fff;
       flex-shrink: 0;
+      position: relative;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.28), inset 0 4px 10px rgba(255,255,255,0.28);
     }
-    .num-sm { width: 28px; height: 28px; font-size: 14px; }
-    .c-red { background: var(--red); }
-    .c-green { background: var(--green); }
-    .c-red-violet { background: linear-gradient(135deg, var(--red) 50%, var(--violet) 50%); }
-    .c-green-violet { background: linear-gradient(135deg, var(--green) 50%, var(--violet) 50%); }
-    .c-unknown { background: #475569; }
-    .issue { font-family: ui-monospace, monospace; font-size: 13px; }
-    .badge {
-      display: inline-block;
+    .ball-sm {
+      width: 26px;
+      height: 26px;
+      font-size: 12.5px;
+      box-shadow: inset 0 -3px 5px rgba(0,0,0,0.25), inset 0 2px 4px rgba(255,255,255,0.25);
+    }
+    .ball-dot {
+      width: 22px;
+      height: 22px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 50%;
+      color: #fff;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: inset 0 -2px 4px rgba(0,0,0,0.25), inset 0 2px 3px rgba(255,255,255,0.22);
+    }
+    .c-red { background: linear-gradient(145deg, #fb7185, #e11d48); box-shadow: 0 6px 18px rgba(244, 63, 94, 0.3), inset 0 3px 8px rgba(255,255,255,0.28); }
+    .c-green { background: linear-gradient(145deg, #34d399, #059669); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3), inset 0 3px 8px rgba(255,255,255,0.28); }
+    .c-red-violet { background: linear-gradient(135deg, #f43f5e 48%, #a855f7 52%); box-shadow: 0 6px 18px rgba(168, 85, 247, 0.32), inset 0 3px 8px rgba(255,255,255,0.25); }
+    .c-green-violet { background: linear-gradient(135deg, #10b981 48%, #a855f7 52%); box-shadow: 0 6px 18px rgba(168, 85, 247, 0.32), inset 0 3px 8px rgba(255,255,255,0.25); }
+    .c-unknown { background: linear-gradient(145deg, #64748b, #334155); }
+
+    .draw-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .draw-issue { font-family: var(--mono); font-size: 14px; font-weight: 700; margin: 3px 0 6px; letter-spacing: -0.01em; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: #0b1120;
-      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       margin-right: 4px;
-      text-transform: capitalize;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
     }
-    .badge-big { color: #fbbf24; border-color: #78350f; }
-    .badge-small { color: #60a5fa; border-color: #1e3a8a; }
+    .chip-big { color: #fcd34d; border-color: rgba(245, 158, 11, 0.38); background: rgba(245, 158, 11, 0.12); }
+    .chip-small { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.12); }
+    .chip-color { color: var(--text-soft); text-transform: capitalize; }
+
+    .running-row {
+      margin: 0 16px 10px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .running-row strong { color: var(--text-soft); font-family: var(--mono); }
+
+    .streak-wrap {
+      margin: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .streak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .ratio-bar {
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(148, 163, 184, 0.12);
+    }
+    .ratio-big { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .ratio-small { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
     table { width: 100%; border-collapse: collapse; }
     th, td {
-      padding: 8px 12px;
+      padding: 8px 14px;
       text-align: left;
-      border-bottom: 1px solid rgba(41, 54, 84, 0.65);
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
       font-size: 12px;
     }
-    tr:last-child td { border-bottom: none; }
-    th { color: var(--muted); font-weight: 600; background: rgba(11, 17, 32, 0.45); }
-    .err {
-      background: #450a0a;
-      border: 1px solid #991b1b;
-      color: #fecaca;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      display: none;
+    th {
+      color: var(--muted);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      background: rgba(6, 9, 19, 0.42);
+    }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
+    .mono { font-family: var(--mono); }
+    .footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: #818cf8; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      .topbar-inner { padding: 12px 14px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1><span class="dot-live"></span> WinGo Live Data Platform</h1>
-      <div class="meta" id="subtitle">Connecting...</div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">WinGo Data Cloud</div>
+          <div class="brand-sub">Real-time Draw Feed &amp; Multi-Tenant API</div>
+        </div>
+      </a>
+      <div class="nav">
+        <span class="pill-live"><span class="dot-live"></span><span id="liveText">Connecting</span></span>
+        <a href="/" class="active">Live Feed</a>
+        <a href="/docs">API Docs</a>
+        <a href="/admin" class="cta">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Admin Panel
+        </a>
+      </div>
     </div>
-    <div class="nav">
-      <span class="meta" id="status">Loading...</span>
-      <a href="/docs">API Docs</a>
-      <a href="/admin" class="primary">Admin Panel</a>
-    </div>
-  </header>
+  </div>
 
-  <div class="err" id="errBox"></div>
-  <div class="cards" id="cards"></div>
+  <main class="container">
+    <div class="hero-strip">
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Active Channels</div>
+          <div class="kpi-val" id="kpiChannels">4 / 4</div>
+        </div>
+        <div class="kpi-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      </div>
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Data Engine</div>
+          <div class="kpi-val" id="kpiSource">—</div>
+        </div>
+        <div class="kpi-ico" style="color:#6ee7b7"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      </div>
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Storage Layer</div>
+          <div class="kpi-val" id="kpiStorage">—</div>
+        </div>
+        <div class="kpi-ico" style="color:#7dd3fc"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+      </div>
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Last Sync</div>
+          <div class="kpi-val" id="kpiSync" style="font-family:var(--mono);font-size:16px">—</div>
+        </div>
+        <div class="kpi-ico" style="color:#fcd34d"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      </div>
+    </div>
+
+    <div class="err" id="errBox"></div>
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <footer class="footer">
+    <div>Auto-refresh every 2s · Countdown synced to server time</div>
+    <div>
+      JSON: <a href="/api/wingo/all" target="_blank">/api/wingo/all</a> ·
+      <a href="/health" target="_blank">/health</a> ·
+      <a href="/docs">Integration Docs</a>
+    </div>
+  </footer>
 
   <script>
     const INTERVALS = ['30s', '1min', '3min', '5min'];
@@ -209,70 +471,94 @@
         .replaceAll("'", '&#39;');
     }
 
-    function formatCountdown(endTime) {
-      if (!endTime) return '--:--';
-      const now = Date.now() + timeOffsetMs;
-      const diffSec = Math.max(0, Math.floor((endTime - now) / 1000));
-      return String(Math.floor(diffSec / 60)).padStart(2, '0') + ':' + String(diffSec % 60).padStart(2, '0');
+    function getRemainingSec(endTime) {
+      if (!endTime) return null;
+      return Math.max(0, Math.floor((endTime - (Date.now() + timeOffsetMs)) / 1000));
+    }
+
+    function formatTimer(sec) {
+      if (sec === null) return '--:--';
+      return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
     }
 
     function render() {
       if (!lastData) return;
-      document.getElementById('subtitle').textContent =
-        'DATA_SOURCE=' + (lastData.dataSource || 'rng').toUpperCase() +
-        ' · STORAGE_MODE=' + (lastData.storageMode || 'file').toUpperCase() +
-        ' · Auto-refresh 2s';
+      const items = INTERVALS.map(k => lastData.intervals?.[k] || {});
+      const healthyCount = items.filter(i => !i.stale && i.latest).length;
+      document.getElementById('kpiChannels').textContent = healthyCount + ' / ' + INTERVALS.length;
+      document.getElementById('kpiSource').textContent = (lastData.dataSource || 'rng').toUpperCase();
+      document.getElementById('kpiStorage').textContent = (lastData.storageMode || 'file').toUpperCase();
+      document.getElementById('kpiSync').textContent = new Date().toLocaleTimeString();
 
       document.getElementById('cards').innerHTML = INTERVALS.map(key => {
         const d = lastData.intervals?.[key] || {};
         const latest = d.latest;
         const current = d.current;
         const rows = d.results || [];
+        const rem = getRemainingSec(current?.endTime);
+        const pct = rem !== null && d.seconds ? Math.max(0, Math.min(100, (rem / d.seconds) * 100)) : 0;
+
+        const bigCount = rows.filter(r => r.size === 'big').length;
+        const bigPct = rows.length ? Math.round((bigCount / rows.length) * 100) : 50;
+        const smallPct = 100 - bigPct;
+
         const staleHtml = d.stale
-          ? '<div class="stale-bar">STALE / ERROR: ' + esc(d.lastError || 'Feed lagging behind schedule') + '</div>'
+          ? '<div class="stale-bar">⚠ STALE: ' + esc(d.lastError || 'Feed lagging behind schedule') + '</div>'
           : '';
-        const headHtml =
+
+        const dotsHtml = rows.slice(0, 10).map(r =>
+          '<span class="ball-dot ' + colorClass(r.color) + '" title="' + esc(r.issue + ' (' + r.size + ')') + '">' + esc(r.number) + '</span>'
+        ).join('');
+
+        return '<section class="panel ' + (d.stale ? 'stale' : '') + '">' +
+          '<div class="progress-track"><div class="progress-fill" data-bar="' + key + '" data-end="' + (current?.endTime || '') + '" data-sec="' + (d.seconds || 60) + '" style="width:' + pct + '%"></div></div>' +
           '<div class="panel-head">' +
             '<div>' +
               '<div class="title">' + esc(d.label || ('WinGo ' + key)) + '</div>' +
-              '<div class="meta">' + esc(d.gameCode || '') + ' · ' + (d.count || 0) + ' saved</div>' +
+              '<div class="submeta">' + esc(d.gameCode || '') + ' · ' + (d.count || 0) + ' rows</div>' +
             '</div>' +
-            '<div class="timer" data-end="' + (current?.endTime || '') + '">' + formatCountdown(current?.endTime) + '</div>' +
-          '</div>';
-        const runningHtml = current
-          ? '<div class="running-bar"><span>Running: <strong>' + esc(current.issueNumber) + '</strong></span><span>Next draw</span></div>'
-          : '';
-        const latestHtml = latest
-          ? '<div class="latest-box">' +
-              '<span class="num ' + colorClass(latest.color) + '">' + esc(latest.number) + '</span>' +
-              '<div>' +
-                '<div class="meta">Latest Result</div>' +
-                '<div class="issue" style="font-size:15px;font-weight:700;margin:2px 0">' + esc(latest.issue) + '</div>' +
-                '<div>' +
-                  '<span class="badge ' + (latest.size === 'big' ? 'badge-big' : 'badge-small') + '">' + esc(latest.size) + '</span>' +
-                  '<span class="badge">' + esc(latest.color) + '</span>' +
+            '<div class="timer ' + (rem !== null && rem <= 5 ? 'urgent' : '') + '" data-end="' + (current?.endTime || '') + '">' + formatTimer(rem) + '</div>' +
+          '</div>' +
+          staleHtml +
+          (current
+            ? '<div class="running-row"><span>Running Period</span><strong>#' + esc(current.issueNumber) + '</strong></div>'
+            : '') +
+          (latest
+            ? '<div class="hero-draw">' +
+                '<div class="ball ' + colorClass(latest.color) + '">' + esc(latest.number) + '</div>' +
+                '<div style="min-width:0">' +
+                  '<div class="draw-label">Latest Settled Result</div>' +
+                  '<div class="draw-issue">' + esc(latest.issue) + '</div>' +
+                  '<div>' +
+                    '<span class="chip ' + (latest.size === 'big' ? 'chip-big' : 'chip-small') + '">' + esc(latest.size) + '</span>' +
+                    '<span class="chip chip-color">' + esc(latest.color) + '</span>' +
+                  '</div>' +
                 '</div>' +
+              '</div>'
+            : '<div class="hero-draw"><span class="submeta">Waiting for first draw…</span></div>') +
+          (rows.length
+            ? '<div class="streak-wrap">' +
+                '<div class="streak-row"><span class="draw-label">Last ' + rows.length + ' Trend</span><div class="dots">' + dotsHtml + '</div></div>' +
+                '<div class="ratio-bar"><div class="ratio-big" style="width:' + bigPct + '%"></div><div class="ratio-small" style="width:' + smallPct + '%"></div></div>' +
+                '<div class="ratio-legend"><span>Big ' + bigPct + '%</span><span>Small ' + smallPct + '%</span></div>' +
               '</div>' +
-            '</div>'
-          : '<div class="latest-box"><span class="meta">Waiting for data...</span></div>';
-        const tableHtml = rows.length
-          ? '<table><thead><tr><th>Period</th><th>No.</th><th>Size</th><th>Color</th></tr></thead><tbody>' +
-              rows.map(r =>
-                '<tr>' +
-                  '<td class="issue">' + esc(r.issue) + '</td>' +
-                  '<td><span class="num num-sm ' + colorClass(r.color) + '">' + esc(r.number) + '</span></td>' +
-                  '<td><span class="badge ' + (r.size === 'big' ? 'badge-big' : 'badge-small') + '">' + esc(r.size) + '</span></td>' +
-                  '<td class="meta">' + esc(r.color) + '</td>' +
-                '</tr>'
-              ).join('') +
-            '</tbody></table>'
-          : '';
-        return '<section class="panel ' + (d.stale ? 'stale' : '') + '">' + headHtml + staleHtml + runningHtml + latestHtml + tableHtml + '</section>';
+              '<table><thead><tr><th>Period</th><th>No.</th><th>Size</th><th>Color</th></tr></thead><tbody>' +
+                rows.map(r =>
+                  '<tr>' +
+                    '<td class="mono" style="color:#cbd5e1">' + esc(r.issue) + '</td>' +
+                    '<td><span class="ball ball-sm ' + colorClass(r.color) + '">' + esc(r.number) + '</span></td>' +
+                    '<td><span class="chip ' + (r.size === 'big' ? 'chip-big' : 'chip-small') + '">' + esc(r.size) + '</span></td>' +
+                    '<td style="color:var(--muted);text-transform:capitalize">' + esc(r.color) + '</td>' +
+                  '</tr>'
+                ).join('') +
+              '</tbody></table>'
+            : '') +
+        '</section>';
       }).join('');
     }
 
     async function refresh() {
-      const status = document.getElementById('status');
+      const liveText = document.getElementById('liveText');
       const errBox = document.getElementById('errBox');
       try {
         const res = await fetch('/api/wingo/all?limit=10', { cache: 'no-store' });
@@ -281,19 +567,29 @@
         if (data.serverTime) timeOffsetMs = data.serverTime - Date.now();
         lastData = data;
         errBox.style.display = 'none';
-        status.textContent = 'Updated ' + new Date().toLocaleTimeString();
+        liveText.textContent = 'LIVE';
         render();
       } catch (err) {
         errBox.style.display = 'block';
-        errBox.textContent = 'Refresh error: ' + err.message;
-        status.textContent = 'Retrying...';
+        errBox.textContent = 'Feed refresh error: ' + err.message;
+        liveText.textContent = 'RETRY';
       }
     }
 
     setInterval(() => {
       document.querySelectorAll('.timer[data-end]').forEach(el => {
-        const end = Number(el.dataset.end);
-        if (end) el.textContent = formatCountdown(end);
+        const sec = getRemainingSec(Number(el.dataset.end));
+        if (sec !== null) {
+          el.textContent = formatTimer(sec);
+          el.classList.toggle('urgent', sec <= 5);
+        }
+      });
+      document.querySelectorAll('.progress-fill[data-end]').forEach(el => {
+        const sec = getRemainingSec(Number(el.dataset.end));
+        const total = Number(el.dataset.sec) || 60;
+        if (sec !== null) {
+          el.style.width = Math.max(0, Math.min(100, (sec / total) * 100)) + '%';
+        }
       });
     }, 1000);
 
